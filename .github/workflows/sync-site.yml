@@ -1,0 +1,20 @@
+name: Sync site files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download site files from Cloudflare Pages
+        run: |
+          for f in index.html privacy-ace-and-arrow.html privacy-bandygroup-investment.html privacy-bluff-house.html privacy-caliber-and-crown.html privacy-paycheck-planner.html privacy-play-anything.html; do
+            curl -fsSL "https://bandy-apps-site.pages.dev/$f" -o "$f"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html privacy-*.html
+          git commit -m "Add site files from Cloudflare Pages deploy" || echo "No changes"
+          git push
